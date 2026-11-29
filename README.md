@@ -286,7 +286,10 @@ node scripts/setup-env.mjs --url https://<ref>.supabase.co --anon <publishable-k
 
 **Code sandbox** (needed for Code Dojo submissions):
 ```bash
-cd infra/piston && docker compose up -d && ./install-runtimes.sh   # Python 3.12, GCC 10.2, Java 15
+cd infra/piston
+# once: pin the privileged image by digest (git-ignored .env); repeat only to upgrade on purpose
+echo "PISTON_IMAGE_DIGEST=$(docker buildx imagetools inspect ghcr.io/engineer-man/piston:latest --format '{{.Manifest.Digest}}')" > .env
+docker compose up -d && ./install-runtimes.sh   # Python 3.12, GCC 10.2, Java 15
 ```
 
 **Demo mode (local testing only; production runs with real logins):** set `HM_DEMO_MODE=true` to skip login. Every visitor is signed in to one shared, pre-confirmed `demo` account, and a yellow banner says so. Sessions, row-level security and rate limits still apply. It needs **"Enable magic links and email OTP"** left on in Supabase, because the server mints a one-time token for the sign-in. Turn it **off** before real users sign up.
@@ -420,7 +423,7 @@ A crawl of all 36 pages of the live site as a made-up user also checked every pa
 - **Screenshots can only be deterred, not prevented.** The viewer watermark makes leaks *traceable*. The invisible ownership watermark survives exact copies but **not resizing or heavy re-compression**.
 - **Tracker numbers are self-reported** by the user's own extension: good for motivation, not proof.
 - **A certificate can't prove someone didn't copy by hand** from another screen. The revision and typing-rhythm stats help readers judge. Japanese and Chinese input methods insert whole phrases at once, so instant insertions are only flagged after 3 occurrences.
-- **The code sandbox must stay on a private network.** Judge0 needs cgroup v1. Piston works on cgroup v2 but can't do the C memory check.
+- **The code sandbox must stay on a private network**, ideally a dedicated VM: Piston and Judge0 run privileged, so a sandbox escape is root on that host. Judge0 needs cgroup v1. Piston works on cgroup v2 but can't do the C memory check.
 - **Writer pagination:** on-screen pages are approximate and a single block taller than one page runs past its sheet; print and DOCX paginate with the real page engine. Footnotes appear as endnotes under **Notes** on screen, while DOCX contains true Word footnotes.
 - Rate limits are shared across instances through Postgres. The "5 concurrent code runs" cap is still per instance.
 - **On Vercel:** ffmpeg isn't available, so MP3/OGG and non-canonical WAV previews can't be transcoded there; those uploads return a clear "not available" message. The browser recorder converts microphone input to strict canonical PCM WAV locally, which uploads and serves through the same signed preview pipeline without requiring ffmpeg. Recordings remain unsealed uploads. Code Dojo **Submit** needs a Piston or Judge0 sandbox reachable from Vercel; without one, Submit is unavailable while Python **Run** still works in the browser.

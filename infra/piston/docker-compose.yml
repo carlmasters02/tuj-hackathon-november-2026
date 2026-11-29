@@ -1,10 +1,14 @@
 # Piston code runner — Humagination's default CodeRunner (CODE_RUNNER=piston).
 # Bound to 127.0.0.1 only: the browser never talks to it, only Next.js route handlers do.
-# Piston needs privileged mode for its own isolation (namespaces + cgroups); keep it on a
-# private host/network. After `docker compose up -d`, install runtimes: ./install-runtimes.sh
+# Piston needs privileged mode for its own isolation (namespaces + cgroups), so a sandbox escape
+# is root on the host: run it on a dedicated, private VM. After `docker compose up -d`, install
+# runtimes: ./install-runtimes.sh
+# The image is pinned by digest, because a privileged container must not change under us when
+# :latest moves. Record the digest once in infra/piston/.env (git-ignored) and update it on purpose:
+#   echo "PISTON_IMAGE_DIGEST=$(docker buildx imagetools inspect ghcr.io/engineer-man/piston:latest --format '{{.Manifest.Digest}}')" > .env
 services:
   piston:
-    image: ghcr.io/engineer-man/piston:latest
+    image: "ghcr.io/engineer-man/piston@${PISTON_IMAGE_DIGEST:?Set PISTON_IMAGE_DIGEST to the sha256 digest of the Piston image; see the comment at the top of this file}"
     container_name: hm-piston
     restart: unless-stopped
     privileged: true
