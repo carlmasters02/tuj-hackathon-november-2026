@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9.0"
   },
   "scripts": {
     "dev": "pnpm --filter web dev",
@@ -29,5 +29,10 @@
     "vitest": "3.2.7",
     "@types/node": "22.20.5",
     "tsx": "4.23.15"
+  },
+  "pnpm": {
+    "overrides": {
+      "sharp": "0.35.5"
+    }
   }
 }
